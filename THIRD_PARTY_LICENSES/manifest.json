@@ -1,0 +1,353 @@
+[
+  {
+    "module": "cel.dev/expr",
+    "version": "v0.25.1",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/ProtonMail/go-crypto",
+    "version": "v1.5.2",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/andybalholm/brotli",
+    "version": "v1.1.1",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/antlr4-go/antlr/v4",
+    "version": "v4.13.1",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/aymanbagabas/go-osc52/v2",
+    "version": "v2.0.1",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/charmbracelet/bubbletea",
+    "version": "v1.3.10",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/charmbracelet/colorprofile",
+    "version": "v0.2.3-0.20250311203215-f60798e515dc",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/charmbracelet/lipgloss",
+    "version": "v1.1.0",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/charmbracelet/x/ansi",
+    "version": "v0.10.1",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/charmbracelet/x/cellbuf",
+    "version": "v0.0.13-0.20250311204145-2c3ea96c31dd",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/charmbracelet/x/term",
+    "version": "v0.2.1",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/cloudflare/circl",
+    "version": "v1.6.3",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/cpuguy83/go-md2man/v2",
+    "version": "v2.0.7",
+    "license_files": [
+      "LICENSE.md"
+    ]
+  },
+  {
+    "module": "github.com/dustin/go-humanize",
+    "version": "v1.0.1",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/goccy/go-json",
+    "version": "v0.10.6",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/google/cel-go",
+    "version": "v0.30.0",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/google/uuid",
+    "version": "v1.6.0",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/hashicorp/golang-lru/v2",
+    "version": "v2.0.7",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/klauspost/compress",
+    "version": "v1.18.7",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/lucasb-eyer/go-colorful",
+    "version": "v1.2.0",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/mattn/go-isatty",
+    "version": "v0.0.24",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/mattn/go-runewidth",
+    "version": "v0.0.16",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/muesli/ansi",
+    "version": "v0.0.0-20230316100256-276c6243b2f6",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/muesli/cancelreader",
+    "version": "v0.2.2",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/muesli/termenv",
+    "version": "v0.16.0",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/ncruces/go-strftime",
+    "version": "v1.0.0",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/pelletier/go-toml/v2",
+    "version": "v2.3.1",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/posthog/posthog-go",
+    "version": "v1.42.4",
+    "license_files": [
+      "LICENSE.md"
+    ]
+  },
+  {
+    "module": "github.com/remyoudompheng/bigfft",
+    "version": "v0.0.0-20230129092748-24d4a6f8daec",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/rivo/uniseg",
+    "version": "v0.4.7",
+    "license_files": [
+      "LICENSE.txt"
+    ]
+  },
+  {
+    "module": "github.com/russross/blackfriday/v2",
+    "version": "v2.1.0",
+    "license_files": [
+      "LICENSE.txt"
+    ]
+  },
+  {
+    "module": "github.com/spf13/cobra",
+    "version": "v1.8.1",
+    "license_files": [
+      "LICENSE.txt"
+    ]
+  },
+  {
+    "module": "github.com/spf13/pflag",
+    "version": "v1.0.5",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "github.com/xo/terminfo",
+    "version": "v0.0.0-20220910002029-abceb7e1c41e",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "go.yaml.in/yaml/v3",
+    "version": "v3.0.4",
+    "license_files": [
+      "LICENSE",
+      "NOTICE"
+    ]
+  },
+  {
+    "module": "golang.org/x/crypto",
+    "version": "v0.41.0",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "golang.org/x/exp",
+    "version": "v0.0.0-20240823005443-9b4947da3948",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "golang.org/x/sys",
+    "version": "v0.47.0",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "golang.org/x/term",
+    "version": "v0.45.0",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "golang.org/x/text",
+    "version": "v0.41.0",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "google.golang.org/genproto/googleapis/api",
+    "version": "v0.0.0-20240826202546-f6391c0de4c7",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "google.golang.org/genproto/googleapis/rpc",
+    "version": "v0.0.0-20240826202546-f6391c0de4c7",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "google.golang.org/protobuf",
+    "version": "v1.36.10",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "gopkg.in/yaml.v3",
+    "version": "v3.0.1",
+    "license_files": [
+      "LICENSE",
+      "NOTICE"
+    ]
+  },
+  {
+    "module": "modernc.org/libc",
+    "version": "v1.75.7",
+    "license_files": [
+      "LICENSE",
+      "LICENSE-3RD-PARTY.md"
+    ]
+  },
+  {
+    "module": "modernc.org/mathutil",
+    "version": "v1.7.1",
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "module": "modernc.org/memory",
+    "version": "v1.12.1",
+    "license_files": [
+      "LICENSE",
+      "LICENSE-MMAP-GO",
+      "LICENSE-LOGO",
+      "LICENSE-GO"
+    ]
+  },
+  {
+    "module": "modernc.org/sqlite",
+    "version": "v1.59.0",
+    "license_files": [
+      "LICENSE",
+      "LICENSE-SQLITE",
+      "LICENSE-SQLITE_VEC"
+    ]
+  },
+  {
+    "module": "mvdan.cc/sh/v3",
+    "version": "v3.14.1",
+    "license_files": [
+      "LICENSE"
+    ]
+  }
+]

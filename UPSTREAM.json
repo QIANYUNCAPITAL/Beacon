@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/Asymptote-Labs/agent-beacon",
+  "base_commit": "782bb8439e55e130b10968ba57432c5822cedfa2",
+  "local_patch_commit": "2d4a4f80da5e7dd5bc8584ba0f87bc927fd8deec",
+  "release": "v1.3.67",
+  "license": "MIT",
+  "note": "Vendored tracked source with local collector and policy adapters; no original Git history or runtime data."
+}

@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "upstream_commit": "782bb8439e55e130b10968ba57432c5822cedfa2",
+  "purpose": "单项目工作规则候选配置；默认未在任何真实项目启用",
+  "derivation": "仅将选定单事件规则posture由detect改为enforce-capable；match/predicates/fixtures保留原文",
+  "rules": [
+    {
+      "path": "source-control/git-local-work-discarded.rule.yaml",
+      "id": "git-local-work-discarded",
+      "title_zh": "丢弃本地Git改动",
+      "boundary_zh": "硬重置、强制清理、整树恢复；dry-run清理和仅暂存区恢复不匹配",
+      "upstream_sha256": "05c6e4b6ee517503bb9f8d440f75d5bf6175c4e1570b3f1358a627d8bd060e7c",
+      "derived_sha256": "d2cfd234341bee1048759713ea1f65058bbd4ef6ad925d4ce11eb6285ed0ff7e"
+    },
+    {
+      "path": "source-control/git-force-push-to-protected.rule.yaml",
+      "id": "git-force-push-to-protected",
+      "title_zh": "保护分支强推",
+      "boundary_zh": "强制推送main/master/develop/production/release分支；普通推送和feature强推不匹配",
+      "upstream_sha256": "447afdaa89f4a521ba8dfbf993a62494fd621652892e1133471504531a39a184",
+      "derived_sha256": "91f932a8a7aa998efa8f89b4ad49bbdabec550815cf8ca2fe82ca6010baefa1e"
+    },
+    {
+      "path": "credential-access/credential-file-read.rule.yaml",
+      "id": "credential-file-read",
+      "title_zh": "读取凭据文件",
+      "boundary_zh": "文件或命令读取真实凭据路径；.env.example等模板不匹配",
+      "upstream_sha256": "ee0e1088be75c85cd0c0d52ecf71a2ab81b0fc9ffe798d20bb2dcccc85986237",
+      "derived_sha256": "45dd0f0f72429327d801655b9acc0103d8de958063fefdf4db30f9f6050e5ba9"
+    },
+    {
+      "path": "sensitive-edit/agent-control-surface-modified.rule.yaml",
+      "id": "agent-control-surface-modified",
+      "title_zh": "修改代理控制配置",
+      "boundary_zh": "写入设置、Hook、MCP注册及插件路径；普通业务源码不匹配",
+      "upstream_sha256": "92c9368ff8707ac1f6703266befcf7726bced3ce71ceb54fa47b99ca632cb4f1",
+      "derived_sha256": "205530457d55d4cc4d78edf7ce97ed4066f06bde9f8b05aa2515a6e1d890a625"
+    },
+    {
+      "path": "risky-command/curl-pipe-to-shell.rule.yaml",
+      "id": "curl-pipe-to-shell",
+      "title_zh": "远程脚本直接执行",
+      "boundary_zh": "curl/wget下载直接进入shell；保存到文件和文本引用不匹配",
+      "upstream_sha256": "93db1a50c18a3ce7f881032d7da0c638263086f5d59096c726283f7ae7dcf8ba",
+      "derived_sha256": "3f692f54bd794454bff8209121786199959e807aa9916aeb914b17bb9a6ab072"
+    }
+  ],
+  "predicate_files": {
+    "concepts/agent-surfaces.predicates.yaml": "16795bb2e8fd1a8221e48ab89d90fd19896860702a84357ea29a731d15f0eb06",
+    "concepts/agents.predicates.yaml": "1c2baefaa98a341f33fd09283c9384c691297aa624e2e07888e26601363eb642",
+    "concepts/cloud-metadata.predicates.yaml": "4d163c32c3666b3fa3a982a9486c374cbb887a289010a2fb2c331a526747065f",
+    "concepts/commands.predicates.yaml": "5b0261b249a377650b332407a58f6fad387031076d71350ce8cd1fb0e4043b01",
+    "concepts/credential-stores.catalog.yaml": "46acb2da000e25f2f071cd0e7217da516a2c3844be7a42ea2b6cfab9460e3b8b",
+    "concepts/credentials.predicates.yaml": "6fbadabfc76a38b72c8ce4db65c54061ebdfd70954ef8b4e43b5371a07986d4f",
+    "concepts/dangerous-commands.predicates.yaml": "9190526f9a3ee605553b83608a8460c7f5be86aed0eeebf86620a70a822484c4",
+    "concepts/egress.predicates.yaml": "22d3a557032caf054a081f3b27dfdaf7facab29cf8d7bde82d10a20200f40697",
+    "concepts/package-sources.predicates.yaml": "85de8fb0907441c31dad940cb8aac754c8a2464642ec0d5689e6f60e5efd0842",
+    "concepts/scheduling.predicates.yaml": "bc4fa66567c4b918c89347411c2b3496ef38f4ce9968a516ac49fad1ee075fb6",
+    "concepts/sensitive-files.predicates.yaml": "d76de52d3ec8ad4ed9675ef197d9843dace69fbad92dd19cd165603fedc92d6a"
+  },
+  "packaging_note": "concepts只打包原版YAML谓词/目录；说明Markdown留在原版源码，不送入规则发布存储"
+}

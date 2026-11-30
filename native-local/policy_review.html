@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beacon 规则审阅</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#1a1a1a;font:14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;min-height:100vh}
+nav{width:200px;border-right:1px solid #ddd;padding:20px 14px;flex:none;position:sticky;top:0;height:100vh}
+nav h1{font-size:16px;margin:0 0 4px}
+nav .sub{color:#666;font-size:12px;margin-bottom:16px}
+nav a{display:block;padding:6px 8px;color:#1a1a1a;text-decoration:none;border:1px solid transparent;border-radius:4px;margin-bottom:2px;cursor:pointer}
+nav a:hover,nav a.on{border-color:#ddd;background:#fafafa}
+nav hr{border:0;border-top:1px solid #ddd;margin:12px 0}
+main{flex:1;padding:24px 32px;max-width:1100px;min-width:0}
+section{display:none}section.on{display:block}
+h2{font-size:16px;margin:0 0 14px}
+h3{font-size:14px;margin:16px 0 6px}
+.box{border:1px solid #ddd;border-radius:4px;padding:12px 14px;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.muted{color:#666;font-size:12px}
+button{font:inherit;background:#fff;color:#1a1a1a;border:1px solid #999;border-radius:4px;padding:4px 12px;cursor:pointer}
+button:hover:not(:disabled){background:#f2f2f2}
+button:disabled{color:#aaa;border-color:#ddd;cursor:not-allowed}
+input[type=text],select,textarea{font:inherit;border:1px solid #bbb;border-radius:4px;padding:4px 8px;background:#fff;color:#1a1a1a}
+textarea{width:100%;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+input[type=text].w{width:100%}
+pre{margin:0;background:#fafafa;border:1px solid #ddd;border-radius:4px;padding:8px 10px;overflow:auto;max-height:420px;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all}
+.dl{display:grid;grid-template-columns:110px 1fr;gap:4px 10px}
+.dl dt{color:#666}.dl dd{margin:0;word-break:break-all}
+.item{border:1px solid #ddd;border-radius:4px;padding:8px 12px;margin-bottom:6px;cursor:pointer}
+.item:hover{background:#fafafa}.item.on{border-color:#1a1a1a}
+.tag{display:inline-block;border:1px solid #bbb;border-radius:3px;padding:0 6px;font-size:12px;margin-right:6px}
+.err{border:1px solid #b00020;color:#b00020;border-radius:4px;padding:8px 12px;margin-bottom:14px;display:none;white-space:pre-wrap}
+.ok{border:1px solid #2a7;color:#175;border-radius:4px;padding:8px 12px;margin-bottom:14px;display:none;white-space:pre-wrap}
+.warn{border:1px solid #c80;color:#850;border-radius:4px;padding:8px 12px;margin:8px 0}
+.add{background:#eefaf0}.del{background:#fdeeee}.hunk{color:#666}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{border:1px solid #ddd;border-radius:4px;padding:8px 14px;min-width:90px}
+.stat b{display:block;font-size:20px}
+label.ck{display:flex;gap:6px;align-items:flex-start;margin:6px 0}
+nav a.on{border-color:#1a5fd0;color:#1a5fd0;background:#f1f6ff}
+h2{border-left:3px solid #1a5fd0;padding-left:8px}
+button.pri{background:#1a5fd0;color:#fff;border-color:#1a5fd0}
+button.pri:hover:not(:disabled){background:#174fb0}
+button.pri:disabled{background:#fff;color:#aaa;border-color:#ddd}
+.guide{border:1px solid #cfdcf5;background:#f7faff;border-radius:6px;padding:10px 14px;margin-bottom:14px;display:grid;grid-template-columns:84px 1fr;gap:4px 10px}
+.guide b{color:#1a5fd0;font-weight:600}
+.guide>details{grid-column:1/-1}.guide span{min-width:0;word-break:break-word}
+details{margin:8px 0}
+details>summary{cursor:pointer;color:#1a5fd0}
+.path{display:inline-flex;gap:6px;align-items:flex-start;max-width:100%}
+.path code{font:12px/1.5 ui-monospace,Menlo,monospace;background:#fafafa;border:1px solid #ddd;border-radius:3px;padding:0 4px;word-break:break-all;white-space:pre-wrap;min-width:0}
+.path button{padding:0 8px;font-size:12px;flex:none}
+.box label{display:inline-block;margin:3px 10px 3px 0;max-width:100%}
+.box input.w,.box textarea,.box select{max-width:100%}
+.step{border-left:3px solid #ddd;padding:2px 10px;margin:6px 0}.step.done{border-color:#2a7}.step.cur{border-color:#1a5fd0}
+.tag.blue{border-color:#1a5fd0;color:#1a5fd0}
+@media(max-width:720px){body{display:block}nav{width:auto;height:auto;position:static;border-right:0;border-bottom:1px solid #ddd}nav a{display:inline-block}main{padding:16px}.dl{grid-template-columns:1fr}.guide{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav>
+  <h1>Beacon 规则审阅</h1>
+  <div class="sub">本地 · 人工确认后才生效</div>
+  <a data-s="board" class="on">活动看板</a>
+  <a data-s="props">提案列表</a>
+  <a data-s="versions">当前版本与历史</a>
+  <a data-s="intake">手动收件</a>
+  <a data-s="propose">候选导入</a>
+  <a data-s="allow">受限例外</a>
+  <a data-s="workspace">项目与模型任务</a>
+  <hr>
+  <a id="back" href="/">← 返回 Beacon</a>
+</nav>
+<main>
+  <div id="err" class="err" role="alert"></div>
+  <div id="msg" class="ok"></div>
+
+  <section id="s-board" class="on">
+    <h2>活动看板</h2>
+    <div class="guide" id="g-board"></div>
+    <div class="box"><div class="dl" id="boardInfo"></div></div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section id="s-props">
+    <h2>提案列表</h2>
+    <div class="guide" id="g-props"></div>
+    <div class="row" style="margin-bottom:10px">
+      <label>状态筛选 <select id="filter"></select></label>
+      <button id="reload">刷新</button>
+    </div>
+    <div id="list"></div>
+    <div id="detail"></div>
+  </section>
+
+  <section id="s-versions">
+    <h2>当前版本与历史</h2>
+    <div class="guide" id="g-versions"></div>
+    <div class="box"><div class="dl" id="curInfo"></div></div>
+    <div id="hist"></div>
+  </section>
+
+  <section id="s-intake">
+    <h2>手动收件</h2>
+    <div class="guide" id="g-intake"></div>
+    <div class="box">
+      <p class="muted">触发后台扫描，将原始 deny 事件收入为待审提案（幂等）。结果以服务端返回及刷新后的状态为准。</p>
+      <button id="scan" class="pri">执行扫描</button>
+      <h3>扫描状态</h3>
+      <div id="scanSum"></div>
+      <details><summary>技术详情：扫描状态原文</summary><pre id="scanStatus"></pre></details>
+    </div>
+  </section>
+
+  <section id="s-propose">
+    <h2>候选导入</h2>
+    <div class="guide" id="g-propose"></div>
+    <details><summary>高级：手动导入已经写好的规则</summary><div class="box">
+      <p class="muted">仅提交候选，不直接发布。后台会合并当前规则并运行原版 lint；之后仍需在提案列表中审阅并批准。</p>
+      <label>源提案 <select id="pSource"></select></label>
+      <h3>基线版本（当前）</h3>
+      <div id="pBase" class="muted" style="word-break:break-all"></div>
+      <h3>决定</h3>
+      <select id="pDecision"><option value="allow-branch">只放行指定分支</option><option value="allow-class">放行明确类别</option></select>
+      <h3>理由</h3>
+      <input type="text" id="pReason" class="w">
+      <h3>规则文件内容（高级输入，JSON：{相对 .yaml/.yml 路径: 完整文件内容}）</h3>
+      <p class="muted">这是导入已写好规则文件的专用格式；本页不会为你生成或解释规则，不确定时请回到“项目与模型任务”用模型起草。</p>
+      <textarea id="pFiles" rows="12" spellcheck="false" placeholder='{"sensitive-edit/example.rule.yaml": "完整内容…"}'></textarea>
+      <div class="row" style="margin-top:8px"><button id="pSubmit" class="pri">提交候选</button></div>
+    </div></details>
+  </section>
+
+  <section id="s-allow">
+    <h2>受限例外</h2>
+    <div class="guide" id="g-allow"></div>
+    <div class="warn">此栏目查看和撤销；草拟、验证和批准请进入“项目与模型任务”。默认未开启：列表中“active”仅表示记录状态有效，不代表任何宿主已显式启用该例外。</div>
+    <div class="row" style="margin-bottom:10px"><button id="alReload">刷新</button></div>
+    <div id="alList"></div>
+    <div id="alDetail"></div>
+  </section>
+
+
+
+<section id="s-workspace">
+<h2>项目与模型任务</h2>
+<div class="guide" id="g-workspace"></div>
+<p class="muted">本页调用已有本机订阅入口。规则仅检查经此入口且明确启用的调用；它不是操作系统安全沙箱。严格模式会在规则检查失败时暂停操作；保护仅适用于已配置的入口。</p>
+<div class="box"><h3>模型连接设置</h3><p>使用你自己的订阅登录，不需要提交API密钥。先安装并在厂商客户端登录；下方只设置工具和型号，不代表连接已验证。</p><div id="distributionStatus"></div>
+<label>Claude模型 <input id="distClaude"></label><label>Codex模型 <input id="distCodex"></label><label>Gemini模型 <input id="distGemini"></label><label>Gemini登录邮箱 <input id="distAccount" type="text"></label>
+<details><summary>高级：本机可执行文件路径</summary><label>Claude <input id="distClaudePath" class="w"></label><label>Codex <input id="distCodexPath" class="w"></label><label>Gemini agy <input id="distGeminiPath" class="w"></label></details><label class="ck"><input id="distAck" type="checkbox">确认只修改本安装目录的设置，不更换账号或修改全局权限</label><button id="distSave">保存模型连接设置</button></div>
+<div class="box"><h3>1. 登记本地项目（默认停用）</h3><p class="muted">只记录项目名、已存在的目录与端口；登记后仍是停用状态，不会读取或修改项目文件。</p>
+<label>项目名 <input id="wLabel" type="text"></label><br>
+<label>已有目录 <input id="wPath" type="text" class="w"></label>
+<details><summary>高级连接设置</summary><label>工作台端口 <input id="wFront" type="text" value="8960"></label>
+<label>后端端口 <input id="wBack" type="text" value="8963"></label></details>
+<button id="wRegister">登记项目</button></div>
+<div class="box"><h3>2. 选择并启用项目</h3><p class="muted">启用后，经本页启动的任务才会套用规则；停用不删除项目文件。下面所有操作都针对这里选中的项目。</p><label>选择项目 <select id="wProfile"></select></label><div id="wConfigSum"></div><details><summary>技术详情：项目档案原始 JSON</summary><pre id="wConfig"></pre></details>
+<label>当前项目目录 <input id="wConfirm" type="text" class="w" readonly></label>
+<button id="wEnable">确认启用</button> <button id="wDisable">停用项目</button> <button id="wReview">准备并审阅规则</button><p class="muted">“准备并审阅规则”会生成本项目将使用的规则并返回其摘要；启动任务前需要先做这一步，任务按该摘要绑定规则。</p><div id="wRulesSum"></div><details><summary>技术详情：规则审阅原文与摘要</summary><pre id="wRules"></pre></details></div>
+<div class="box"><h3>3. 自动记录本项目</h3><p class="muted">首次登记并启用项目后，开启一次即可。工作台打开期间使用原版采集器自动记录该项目的 Claude、Codex、Gemini 会话；重开工作台恢复此选择。无需从本页启动模型。采集依赖厂商客户端的记录格式与版本；升级后需检查新会话是否出现。不会扫描其他项目或安装系统服务。</p><label class="ck"><input id="wCaptureAck" type="checkbox">只记录上方所选项目</label><button id="wCaptureOn">开启自动记录</button> <button id="wCaptureOff">停止本页采集</button><pre id="wCaptureStatus"></pre></div>
+<div class="box"><h3>4. 启动或跨模型接手任务</h3><p class="muted">会在本机用你的订阅模型处理“本次任务”。读写范围、规则模式、是否启用受限例外都在启动前确定，启动后不能在此改变。</p>
+<label>模型厂商 <select id="wProvider"><option value="claude">Claude</option><option value="codex">Codex</option><option value="gemini">Gemini</option></select></label>
+<label>访问 <select id="wAccess"><option value="read">只读</option><option value="edit">允许项目内编辑</option></select></label>
+<label>规则模式 <select id="wMode"><option value="strict">严格：规则服务故障时拒绝</option><option value="enforce">尽力拦截：故障时可能放行</option><option value="observe">仅记录</option></select></label>
+<label>接手来源 <select id="wSource" class="w"></select></label>
+<label>本次任务 <textarea id="wTask" rows="5"></textarea></label>
+<label class="ck"><input id="wAllow" type="checkbox">本次显式启用已有受限例外（只匹配尚有效的批准记录）</label>
+<label class="ck"><input id="wAck" type="checkbox">我确认项目路径、规则模式、读写范围，并启动本机订阅模型处理上面的任务。</label>
+<p class="muted">“completed”仅表示原生运行结束；任务达标须核对实际文件和工具结果。页面不会把结束自动标成验收通过。</p><button id="wRun" class="pri">确认启动任务</button> <button id="wRefresh">刷新任务状态</button><h3>任务回执</h3><div id="wJobs"></div></div>
+<div class="box"><h3>5. 模型起草规则（只生成待审候选）</h3>
+<label>起草厂商 <select id="wDraftProvider"><option value="gemini">Gemini</option><option value="claude">Claude</option></select></label>
+<label>反馈决定 <select id="wDecision"><option value="keep-block">保持拦截</option><option value="allow-branch">允许明确分支</option><option value="allow-class">允许明确类别</option></select></label>
+<details><summary>查看或补充来源记录</summary><label>来源事件 <input type="text" id="wDraftEvent" class="w"></label></details>
+<label>反馈说明 <textarea id="wDraftReason" rows="3"></textarea></label>
+<label class="ck"><input type="checkbox" id="wDraftAck">确认调用本机订阅模型起草，仅生成待审候选，不批准或发布。</label>
+<button id="wModelDraft">确认调用模型起草</button>
+<details><summary>查看或填写已有草稿编号</summary><label>模型草稿ID <input type="text" id="wModelId" class="w"></label></details><button id="wModelCollect">取回模型结果</button><div id="wModelSum"></div><details><summary>技术详情：模型起草返回原文</summary><pre id="wModelResult"></pre></details><div id="wModelDrafts"></div>
+<p class="muted">运行中可稍后再次取回；错误或结果不明时先核对草稿ID，不重复启动。成功取回后，到该项目规则提案列表核对差异并人工批准。其他档案须使用其工作台审阅。</p></div>
+<div class="box"><h3>6. 受限文件例外审批</h3>
+<div id="wGrantSteps"></div>
+<p class="muted">先选择被拦操作，再验证允许范围，最后确认批准。不会自动启动模型。当前规则审阅页的例外列表属于本工作台档案。</p>
+<label>平台 <select id="wPlatform"><option value="claude">Claude</option><option value="antigravity">Gemini</option><option value="codex">Codex</option></select></label>
+<details><summary>工具配置（高级）</summary><label>工具名 <input id="wTool" type="text" value="Read"></label></details>
+<label>事件动作 <select id="wEvent"><option value="file.read">读取文件</option><option value="file.modified">变更文件（可能含创建、覆盖或删除）</option></select></label>
+<label>目标绝对路径 <input id="wTarget" type="text" class="w"></label>
+<details><summary>查看或调整规则编号</summary><label>要豁免的规则 <input id="wRule" type="text" value="credential-file-read" list="knownRuleNames"></label></details><datalist id="knownRuleNames"></datalist><p id="wRuleExplain" class="muted"></p>
+<label>有效分钟 <input id="wMinutes" type="text" value="10"></label><br>
+<details><summary>来源记录（高级）</summary><label>来源事件ID <input id="wEventId" type="text"></label></details>
+<label>理由 <input id="wReason" type="text" class="w"></label>
+<button id="wDraft">草拟文件例外</button>
+<details><summary>查看或填写已有草稿编号</summary><label>草稿ID <input id="wGrant" type="text" class="w"></label></details>
+<button id="wValidate">运行例外验证</button><div id="wGrantSum"></div><details><summary>技术详情：草稿/验证返回原文（含完整 scope 与摘要）</summary><pre id="wValidation"></pre></details>
+<details><summary>查看审批校验信息</summary><label>已绑定的审批内容 <input id="wDigest" type="text" class="w" readonly></label></details>
+<label class="ck"><input id="wGrantAck" type="checkbox">我已核对完整范围与验证结果，批准这一精确例外。</label>
+<button id="wApprove" class="pri">确认批准例外</button>
+<p class="muted">批准只让这条精确记录在有效期内“可被启用”；任务启动时仍须勾选启用。批准不会修改规则文件，也不会自动启动模型。</p></div>
+</section>
+</main>
+<script>
+(function(){
+"use strict";
+var API="/rae/feedback/api/";
+var state=null, selId=null, review=null;
+
+function $(id){return document.getElementById(id)}
+function el(tag,props,kids){
+  var e=document.createElement(tag);
+  if(props)for(var k in props){
+    if(k==="text")e.textContent=props[k];
+    else if(k==="class")e.className=props[k];
+    else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),props[k]);
+    else e[k]=props[k];
+  }
+  if(props&&props.onclick&&tag==="div"){e.tabIndex=0;e.setAttribute("role","button");e.addEventListener("keydown",function(ev){if(ev.target===e&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();e.click()}});}
+  (kids||[]).forEach(function(c){if(c!=null)e.appendChild(typeof c==="string"?document.createTextNode(c):c)});
+  return e;
+}
+function clear(n){while(n.firstChild)n.removeChild(n.firstChild)}
+function str(v){if(v==null)return"";return typeof v==="string"?v:JSON.stringify(v,null,2)}
+function showErr(t){var e=$("err");e.textContent=t;e.style.display=t?"block":"none"}
+function showMsg(t){var e=$("msg");e.textContent=t;e.style.display=t?"block":"none"}
+function dl(root,pairs){
+  clear(root);
+  pairs.forEach(function(p){root.appendChild(el("dt",{text:p[0]}));root.appendChild(el("dd",{text:p[1]==null||p[1]===""?"—":String(p[1])}))});
+}
+function dlEl(pairs){var d=el("dl",{class:"dl"});dl(d,pairs);return d}
+// 四段说明：用途 / 当前状态 / 你的下一步 / 操作影响（全部 textContent）
+function guide(id,purpose,status,next,impact){
+  var g=$(id);if(!g)return;clear(g);
+  [["现在",status],["下一步",next]].forEach(function(p){g.appendChild(el("b",{text:p[0]}));g.appendChild(el("span",{text:p[1]}));});
+  g.appendChild(el("details",{},[el("summary",{text:"用途与操作影响"}),el("p",{text:purpose}),el("p",{text:impact})]));
+}
+// 长路径/ID：可换行、可复制
+function pathEl(v){
+  var t=v==null||v===""?"":String(v);
+  if(!t)return el("span",{text:"—"});
+  var b=el("button",{type:"button",text:"复制"});
+  b.addEventListener("click",function(ev){
+    ev.stopPropagation();
+    var done=function(){b.textContent="已复制";setTimeout(function(){b.textContent="复制"},1500)};
+    try{navigator.clipboard.writeText(t).then(done,function(){b.textContent="复制失败"})}catch(e){b.textContent="复制失败"}
+  });
+  return el("span",{class:"path"},[el("code",{text:t}),b]);
+}
+function dlMix(pairs){ // 值可为 Node
+  var d=el("dl",{class:"dl"});
+  pairs.forEach(function(p){
+    d.appendChild(el("dt",{text:p[0]}));
+    var v=p[1],dd=el("dd");
+    if(v&&v.nodeType)dd.appendChild(v);else dd.textContent=v==null||v===""?"—":String(v);
+    d.appendChild(dd);
+  });
+  return d;
+}
+function rawDetails(title,value){return el("details",{},[el("summary",{text:title}),el("pre",{text:typeof value==="string"?value:str(value)})])}
+
+async function call(path,opts){
+  var r=await fetch(API+path,opts);
+  var data=null,txt=await r.text();
+  try{data=JSON.parse(txt)}catch(e){}
+  if(!r.ok||!data||data.ok===false){
+    var m=(data&&(data.message||data.error||data.reason))||txt.slice(0,500)||"请求失败";
+    throw new Error("HTTP "+r.status+"："+str(m));
+  }
+  return data;
+}
+async function post(body){
+  if(!state||!state.csrf)throw new Error("缺少 CSRF 令牌，请先刷新状态");
+  return call("action",{method:"POST",headers:{"Content-Type":"application/json","X-RAE-CSRF":state.csrf},body:JSON.stringify(body),credentials:"same-origin"});
+}
+async function loadState(){
+  try{
+    state=await call("state",{credentials:"same-origin"});
+    render();
+    return true;
+  }catch(e){showErr("加载状态失败："+e.message);return false}
+}
+async function loadReview(id){
+  selId=id;review=null;renderDetail();
+  try{var loaded=await call("review?id="+encodeURIComponent(id),{credentials:"same-origin"});if(selId!==id)return;review=loaded;}
+  catch(e){showErr("加载审阅失败："+e.message)}
+  renderDetail();
+  $("detail").scrollIntoView({block:"start"});
+}
+// run an action, then refresh state (and review); report real outcome
+async function act(body,okText){
+  showErr("");showMsg("");
+  try{
+    var res=await post(body);
+    await loadState();
+    if(selId)await loadReview(selId);
+    showMsg(okText+"（服务端已返回成功，下方为刷新后的状态）");
+    return res;
+  }catch(e){
+    showErr("操作失败："+e.message);
+    await loadState();
+    if(selId)await loadReview(selId);
+  }
+}
+
+// navigation
+document.querySelectorAll("nav a[data-s]").forEach(function(a){
+  a.tabIndex=0;a.setAttribute("role","button");a.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();a.click()}});
+  a.addEventListener("click",function(){
+    document.querySelectorAll("nav a[data-s]").forEach(function(x){x.classList.toggle("on",x===a)});
+    document.querySelectorAll("section").forEach(function(s){s.classList.toggle("on",s.id==="s-"+a.dataset.s)});
+  });
+});
+
+function label(v){return ({pending:"待审阅",approved:"已批准",rejected:"已驳回","keep-block":"保持拦截","allow-branch":"放行指定分支","allow-class":"放行明确类别"})[v]||v;}
+function render(){
+  var s=state, props=s.proposals||[];
+  dl($("boardInfo"),[["规则档案",str(s.profile)],["当前版本",curSha()],["提案总数",props.length],["历史版本数",(s.history||[]).length]]);
+  var counts={};props.forEach(function(p){counts[p.status]=(counts[p.status]||0)+1});
+  var st=$("stats");clear(st);
+  Object.keys(counts).sort().forEach(function(k){st.appendChild(el("div",{class:"stat"},[el("b",{text:String(counts[k])}),label(k)]))});
+  if(!props.length)st.appendChild(el("div",{class:"muted",text:"暂无提案"}));
+  $("scanStatus").textContent=str(s.scan_status)||"（无）";
+  var ss=$("scanSum");clear(ss);
+  var scan=s.scan_status||{};
+  if(scan.state==="not-started")ss.appendChild(el("p",{text:"本次工作台还没有完成收件扫描；不能据此判断是否有新拦截事件。"}));
+  else if(scan.ok===false)ss.appendChild(el("p",{class:"warn",text:"收件扫描未完成，请检查详情中的具体错误；原有提案和规则没有因此自动批准。"}));
+  else if(scan.ok===true){ss.appendChild(dlMix([["本轮新建待审提案",Array.isArray(scan.created)?scan.created.length:"未提供"],["重复事件（未重复建提案）",scan.deduplicated],["尚待后续批次处理",scan.backlog],["无法解析的记录",scan.malformed],["尚未写完整的日志行",scan.partial],["不满足自动收件条件的记录",scan.skipped],["扫描是否被其他任务占用",scan.busy?"是，本次未扫描":"否"]]));}
+  else ss.appendChild(el("p",{text:"尚未取得可判断的扫描结果；查看技术详情了解原始状态。"}));
+  var pend=counts.pending||0;
+  guide("g-board","汇总本档案的规则提案与版本数量，帮你判断有没有待办。",
+    "规则档案 "+(str(s.profile)||"未知")+"；提案 "+props.length+" 个，其中待审阅 "+pend+" 个；历史版本 "+(s.history||[]).length+" 个。",
+    pend?"到“提案列表”审阅待审提案。":"暂无待审提案；如怀疑漏收，可到“手动收件”扫描。",
+    "本页只读，查看不改变任何规则。");
+  guide("g-props","每个提案对应一次被拦截事件或一份候选规则，等你决定批准或驳回。",
+    "共 "+props.length+" 个提案；待审阅 "+pend+" 个；当前筛选见下拉框。",
+    "点选一个提案，阅读事件经过、批准影响和差异，再批准或驳回。",
+    "批准会生成新规则版本并立即成为当前规则（允许类决定会放行原本被拦截的行为）；驳回不改规则。旧基线的提案不可批准。");
+  guide("g-versions","展示当前生效的规则版本及历史，可回退到旧版本。",
+    "已有当前规则版本；历史 "+(s.history||[]).length+" 条。",
+    "一般无需操作；仅在确认新规则有问题时回滚。",
+    "回滚只把规则库切回所选版本，使其成为当前规则；不会回退任何项目文件，也不终止已经运行的任务。回滚后受限例外是否仍适用，以服务端校验为准。");
+  guide("g-intake","主动把尚未收入的原始拦截（deny）事件转成待审提案。",
+    "最近扫描状态见下方；页面不推断结果。",
+    "点“执行扫描”，随后到“提案列表”查看新增提案。",
+    "只新增待审提案（重复扫描幂等），不会批准或修改规则。");
+  guide("g-propose","把一份已写好的规则文件作为候选提交，合并当前规则后做原版 lint。",
+    "基线为当前版本 "+(curSha()||"未知")+"；可选源提案 "+props.length+" 个。",
+    "选源提案、决定和理由，填入规则文件内容后提交；之后到提案列表审阅。",
+    "提交只产生候选，不发布、不生效；lint 不通过会返回错误，候选不可批准。");
+  // filter
+  var f=$("filter"),old=f.value||"pending";clear(f);
+  f.appendChild(el("option",{value:"",text:"全部"}));
+  var sts=Object.keys(counts);if(sts.indexOf("pending")<0)sts.unshift("pending");
+  sts.forEach(function(k){f.appendChild(el("option",{value:k,text:label(k)}))});
+  f.value=sts.indexOf(old)>=0||old===""?old:"";
+  renderList();
+  // current/history
+  var ci=$("curInfo");clear(ci);
+  ci.appendChild(el("dt",{text:"当前版本"}));var cdd=el("dd");cdd.appendChild(el("details",{},[el("summary",{text:"查看版本编号"}),pathEl(curSha())]));ci.appendChild(cdd);
+  ci.appendChild(el("dt",{text:"技术详情"}));ci.appendChild(el("dd",{},[rawDetails("展开当前版本原始内容",s.current==null?"（无）":s.current)]));
+  renderHist();
+  // propose form
+  var ps=$("pSource"),pv=ps.value;clear(ps);
+  props.forEach(function(p){ps.appendChild(el("option",{value:p.id,text:((p.explanation||{}).title||"未解释提案")+" · "+label(p.status)+" · "+p.id.slice(0,8)}))});
+  if(pv)ps.value=pv;
+  $("pBase").textContent=curSha()||"（未知）";
+  renderAllowances();
+  renderWorkspace();
+  var names=$("knownRuleNames");if(names){clear(names);Object.entries(s.rule_descriptions||{}).forEach(function(pair){names.appendChild(el("option",{value:pair[0],text:pair[1][0]}))});$("wRuleExplain").textContent="要豁免的保护："+ruleTitle($("wRule").value)+"。这不会取消其他规则检查。";}
+}
+function curSha(){
+  var c=state&&state.current;
+  if(c&&typeof c==="object")return c.sha||c.base||c.id||JSON.stringify(c);
+  return c||"";
+}
+function renderList(){
+  var l=$("list");clear(l);
+  var f=$("filter").value;
+  var ps=(state.proposals||[]).filter(function(p){return !f||p.status===f});
+  if(!ps.length)l.appendChild(el("div",{class:"muted",text:"没有符合条件的提案"}));
+  ps.forEach(function(p){
+    var it=el("div",{class:"item"+(p.id===selId?" on":""),onclick:function(){loadReview(p.id);renderList()}},[
+      el("span",{class:"tag",text:label(p.status)}),
+      el("span",{class:"tag",text:label(p.decision)||"—"}),
+      p.base_is_current===false?el("span",{class:"tag",text:"已过期"}):null,
+      el("h3",{text:(p.explanation||{}).title||"规则说明尚未加载"}),
+      el("div",{text:(p.explanation||{}).purpose||"请打开提案核对具体来源"}),
+      el("p",{text:(p.explanation||{}).target?"涉及对象："+p.explanation.target:""}),
+      el("div",{class:"muted",text:p.base_is_current===false?"旧版本提案，当前不可批准":"点击查看事件经过、决定影响与证据"})
+    ]);
+    l.appendChild(it);
+  });
+}
+$("filter").addEventListener("change",renderList);
+$("reload").addEventListener("click",function(){showErr("");showMsg("");loadState().then(function(){if(selId)loadReview(selId)})});
+
+function diffEl(text){
+  var p=el("pre");
+  String(text||"").split("\n").forEach(function(line,i,arr){
+    var c=line.indexOf("@@")===0?"hunk":(line[0]==="+"&&line.indexOf("+++")!==0)?"add":(line[0]==="-"&&line.indexOf("---")!==0)?"del":"";
+    var s=el("span",{class:c,text:line+(i<arr.length-1?"\n":"")});
+    p.appendChild(s);
+  });
+  return p;
+}
+function renderDetail(){
+  var d=$("detail");clear(d);
+  if(!selId)return;
+  var base=(state.proposals||[]).filter(function(p){return p.id===selId})[0]||{};
+  var r=review;
+  var box=el("div",{class:"box"});
+  box.appendChild(el("h2",{text:"提案详情"}));
+  if(!r){box.appendChild(el("div",{class:"muted",text:"加载中…（若失败见上方错误提示）"}));d.appendChild(box);return}
+  var md=r.metadata||base;
+  var digest=r.digest||md.digest||base.digest||"";
+  var decision=md.decision||base.decision||"";
+  var status=md.status||base.status||"";
+  var baseOk=(r.base_is_current!==undefined?r.base_is_current:base.base_is_current)===true;
+  var intact=r.files_intact===true;
+  var explanation=r.explanation||base.explanation||{};
+  box.appendChild(el("h3",{text:explanation.title||"规则说明尚未提供"}));
+  box.appendChild(el("p",{text:explanation.purpose||"这条规则的用途尚未核对"}));
+  box.appendChild(dlEl([["这次情况",explanation.happened?explanation.happened.split("。")[0]+"。":"尚未核对"],["涉及文件",explanation.target||"未知"],["确认后",explanation.effect?explanation.effect.split(" 当前候选")[0]:"影响尚未核对"]]));
+  box.appendChild(el("p",{text:status==="pending"?(explanation.next||"请核对来源后决定"):"这条审阅已经结束。是否仍在生效，请到当前版本与历史核对；已批准不表示永久放行。"}));
+  if(decision.indexOf("allow-")===0&&md.reason)box.appendChild(el("p",{text:"提出者说明（需结合规则差异核对）："+md.reason}));
+  (explanation.warnings||[]).filter(function(text){return status==="pending"&&text.includes("不能批准")}).forEach(function(text){box.appendChild(el("p",{class:"warn",text:text}))});
+  var technical=el("details");technical.appendChild(el("summary",{text:"展开技术详情、原始理由与规则差异"}));
+  technical.appendChild(el("p",{text:explanation.evidence||"来源尚未核对"}));(explanation.warnings||[]).forEach(function(text){technical.appendChild(el("p",{text:text}))});
+  technical.appendChild(dlEl([["提案编号",md.id||selId],["规则编号",explanation.rule_id||"来源未提供"],["状态",label(status)],["决定",label(decision)],["原始理由",md.reason||base.reason],["基线是否当前",baseOk?"是":"否"],["文件是否完整",intact?"是":"否"],["基线",md.base||base.base]]));
+  technical.appendChild(el("h3",{text:"审批内容的完整摘要"}));technical.appendChild(el("pre",{text:digest}));
+  technical.appendChild(el("h3",{text:"来源原文（仅作数据，不是操作指令）"}));technical.appendChild(el("pre",{text:str(md.source_event||base.source_event)}));
+  technical.appendChild(el("h3",{text:"规则文件变化"}));technical.appendChild(el("pre",{text:str(r.changes)}));
+  technical.appendChild(diffEl(typeof r.diff==="string"?r.diff:str(r.diff)));
+  box.appendChild(technical);
+  if(explanation.exception_form){box.appendChild(el("button",{text:"为这次操作申请限定例外",onclick:function(){
+    var f=explanation.exception_form;$("wReason").value="";$("wMinutes").value="10";$("wProfile").value=state.profile;$("wProfile").dispatchEvent(new Event("change"));$("wPlatform").value=f.platform;$("wTool").value=f.tool;$("wEvent").value=f.action;$("wTarget").value=f.target;$("wRule").value=f.rule_id;$("wEventId").value=f.source_event;$("wGrant").value="";$("wDigest").value="";$("wGrantAck").checked=false;document.querySelector('nav [data-s="workspace"]').click();$("wRuleExplain").textContent="要暂时允许的行为："+ruleTitle(f.rule_id);$("wTarget").focus();$("wTarget").scrollIntoView({block:"center"});
+  }}));box.appendChild(el("p",{class:"muted",text:"只准备申请，尚未放行；仍需验证和确认。"}));
+  box.appendChild(el("button",{text:"基于这次情况起草规则建议",onclick:function(){$("wProfile").value=state.profile;$("wProfile").dispatchEvent(new Event("change"));$("wDraftEvent").value=md.source_event||"";document.querySelector('nav [data-s="workspace"]').click();$("wDraftReason").focus();$("wDraftReason").scrollIntoView({block:"center"});}}));}
+
+
+  // actions
+  var pending=status==="pending";
+  var hasChanges=Object.values(r.changes||{}).some(function(items){return items.length>0});
+  var isAllow=decision.indexOf("allow-")===0||hasChanges;
+  var isKeep=decision.indexOf("keep-block")===0;
+  var act1=el("div",{class:"box"});
+  act1.appendChild(el("h3",{text:"批准 / 驳回"}));
+  if(!pending)act1.appendChild(el("div",{class:"warn",text:"该提案状态为 "+label(status)+"，不可再操作。"}));
+  if(pending&&!baseOk)act1.appendChild(el("div",{class:"warn",text:"提案基线已过期，不可批准。可驳回，或基于当前版本重新提案。"}));
+  if(!intact)act1.appendChild(el("div",{class:"warn",text:"提案文件不完整或已被改动，不可批准。"}));
+  if(isKeep&&!hasChanges)act1.appendChild(el("p",{class:"muted",text:"只记录继续拦截的决定，不改规则。"}));
+  var c1=el("input",{type:"checkbox"}),c2=el("input",{type:"checkbox"});
+  act1.appendChild(el("label",{class:"ck"},[c1,"我已核对这次变化和适用范围，确认按上面的内容处理"]));
+  if(isAllow)act1.appendChild(el("label",{class:"ck"},[c2,"再次确认：本提案会改变规则。我已核对实际变化及适用范围"]));
+  var ap=el("button",{text:isKeep&&!hasChanges?"确认保持拦截":"确认更新规则",class:"pri"}),rj=el("button",{text:"不采纳这条提案"});
+  function upd(){ap.disabled=!(pending&&baseOk&&intact&&digest&&c1.checked&&(!isAllow||c2.checked))}
+  c1.addEventListener("change",upd);c2.addEventListener("change",upd);upd();
+  rj.disabled=!pending;
+  ap.addEventListener("click",function(){
+    ap.disabled=true;
+    var b={action:"approve",id:selId,digest:digest};
+    if(isAllow)b.ack_allow=true;
+    act(b,"批准请求");
+  });
+  rj.addEventListener("click",function(){
+    if(rj.dataset.confirmed!=="yes"){rj.dataset.confirmed="yes";rj.textContent="再次确认不采纳";return;}
+    act({action:"reject",id:selId},"驳回请求");
+  });
+  act1.appendChild(el("div",{class:"row"},[ap,rj]));
+  box.appendChild(act1);
+  d.appendChild(box);
+}
+
+function renderHist(){
+  var h=$("hist");clear(h);
+  var hs=state.history||[];
+  if(!hs.length)h.appendChild(el("div",{class:"muted",text:"暂无历史版本"}));
+  hs.forEach(function(v){
+    var box=el("div",{class:"box"});
+    box.appendChild(el("div",{},[
+      v.is_current?el("span",{class:"tag",text:"当前"}):null,
+      el("span",{class:"muted",text:String(v.time||"")})
+    ]));
+    box.appendChild(el("details",{},[el("summary",{text:"查看版本编号"}),pathEl(v.sha)]));
+    box.appendChild(el("p",{text:v.summary||"版本说明尚未取得"}));
+    if(v.review&&v.review.reason)box.appendChild(el("p",{text:"当时确认的说明："+v.review.reason}));
+    if(v.change_summary)box.appendChild(el("p",{text:v.change_summary}));
+    if(v.review!=null)box.appendChild(el("details",{},[el("summary",{text:"查看原始审计记录"}),el("pre",{text:str(v.review)})]));
+    if(!v.is_current&&v.sha){
+      var inp=el("input",{type:"checkbox"});
+      var btn=el("button",{text:"恢复这版规则",disabled:true});
+      inp.addEventListener("change",function(){btn.disabled=!inp.checked;btn.dataset.confirmed="";btn.textContent="恢复这版规则"});
+      btn.addEventListener("click",function(){
+        if(!inp.checked)return;
+        if(btn.dataset.confirmed!=="yes"){btn.dataset.confirmed="yes";btn.textContent="再次确认恢复这版规则";return;}
+        btn.disabled=true;act({action:"rollback",sha:v.sha,confirm:v.sha},"恢复规则版本请求");
+      });
+      box.appendChild(el("p",{class:"muted",text:"回滚影响：把规则库切回此版本并成为当前规则；不回滚项目文件，不终止运行中的任务。将恢复到上面这条历史记录；不需要填写技术编号。"}));
+      box.appendChild(el("label",{class:"ck"},[inp,"我确认恢复这条历史记录中的规则，不撤销项目文件修改。"]));box.appendChild(btn);
+    }
+    h.appendChild(box);
+  });
+}
+
+
+var wReview=null,wRequestId=null;
+var modeName={strict:"严格（规则检查故障也拒绝）",enforce:"拦截（保留原版故障放行）",observe:"仅记录（不拦截）"};
+function jobCard(j){
+  var r=j.receipt||{},st=j.state||r.status||"";
+  var meaning=({running:"运行中：尚无结果。可稍后刷新，或点“停止本任务”。",
+    completed:"原生运行已结束。这不等于任务完成或验收通过：请核对实际改动的文件与工具结果；页面不会自动回滚项目文件。",
+    "needs-inspection":"状态不确定（页面中断、进程已不在或临时配置未清理）。模型可能已修改文件。请用下方“检查并恢复”，不要重复启动同一任务。"})[st]
+    ||("未成功结束（状态："+(st||"未知")+"）。可能已有部分文件被改动；回执中的错误见技术详情。恢复办法：核对项目文件，必要时自行回退，再重新启动。");
+  var c=el("div");
+  c.appendChild(el("div",{},[el("span",{class:"tag blue",text:({running:"运行中",completed:"运行结束，尚未验收",failed:"运行失败",timed_out:"等待超时",interrupted:"运行中断","needs-inspection":"需要检查","recovered-interrupted":"中断记录已恢复"})[st]||"状态未识别"}),el("span",{class:"tag",text:j.provider||r.provider||"厂商未知"}),el("span",{class:"tag",text:"模式："+(modeName[j.mode]||j.mode||"未知")})]));
+  c.appendChild(el("p",{text:meaning}));
+  var errText=r.error||r.message||r.reason||j.error;
+  if(errText)c.appendChild(el("div",{class:"warn",text:"这次运行有未解决的问题。先检查日志和项目文件，再决定是否重试。"}));
+  c.appendChild(dlMix([["项目",j.profile],["任务内容",(r.task||j.task)?String(r.task||j.task).slice(0,220):"本条记录没有保存任务说明"],["模型",r.model||j.model||"回执未返回"],["退出码",j.exit_code==null?"—":j.exit_code],["会话",pathEl(r.native_session)]]));
+  if(r.output){c.appendChild(el("p",{text:"模型回复（尚未验收）："+String(r.output).slice(0,220)+(String(r.output).length>220?"…":"")}));c.appendChild(el("details",{},[el("summary",{text:"完整回复"}),el("p",{text:r.output})]));}
+  c.appendChild(rawDetails("查看运行日志",j));
+  return c;
+}
+function wProfile(){return ((state.workspace||{}).profiles||[]).find(function(p){return p.label===$("wProfile").value})}
+function renderWorkspace(){
+ var dist=state.workspace&&state.workspace.distribution;
+ if(dist){var cfg=dist.settings||{},models=cfg.models||{},cmds=cfg.commands||{};var pairs={distClaude:models.claude,distCodex:models.codex,distGemini:models.gemini,distAccount:cfg.gemini_account,distClaudePath:cmds.claude,distCodexPath:cmds.codex,distGeminiPath:cmds.gemini};Object.keys(pairs).forEach(function(id){if(document.activeElement!==$(id))$(id).value=pairs[id]||""});$("distributionStatus").textContent="工具路径检测："+Object.keys(dist.tools||{}).map(function(k){return k+" "+(dist.tools[k]?"已找到":"未找到，可跳过")}).join("；")+"。"+dist.note;}
+
+ var ws=state.workspace||{},sel=$("wProfile"),old=sel.value;clear(sel);
+ (ws.profiles||[]).forEach(function(p){sel.appendChild(el("option",{value:p.label,text:p.label+(p.enabled?" · 已启用":" · 已停用")}))});
+ sel.value=old||(state.profile||"");if(!sel.value&&sel.options.length)sel.selectedIndex=0;
+ $("wConfig").textContent=str(wProfile());$("wConfirm").value=(wProfile()||{}).path||"";
+ var cp=wProfile(),sum=$("wConfigSum");clear(sum);
+ if(!cp)sum.appendChild(el("div",{class:"warn",text:"尚无已登记项目（或服务端未返回）。请先在上方登记；登记后默认停用。"}));
+ else sum.appendChild(dlMix([["项目名",cp.label],["状态",cp.enabled?"已启用：经本页以规则模式启动的任务会应用规则":"已停用：本页不会为它启动受保护任务"],["项目目录",pathEl(cp.path)],["工作台端口",cp.dashboard_port],["后端端口",cp.backend_port]]));
+ var wjobs=(ws.jobs||[]).filter(function(j){return j.profile===sel.value});
+ var running=wjobs.filter(function(j){return j.state==="running"}).length,insp=wjobs.filter(function(j){return j.state==="needs-inspection"}).length;
+ guide("g-workspace","登记项目、开启规则保护、用本机订阅模型运行任务、起草规则、审批受限文件例外；这是整个流程的操作台。",
+  (ws.profiles||[]).length?("当前项目："+(sel.value||"未选")+"（"+(cp&&cp.enabled?"已启用":"已停用")+"）；本页任务 "+wjobs.length+" 个，运行中 "+running+"，需检查 "+insp+"。"):"尚未登记任何项目。",
+  insp?"先处理“需检查”的中断记录，再启动新任务。":(cp&&cp.enabled?"按 2→4 顺序：准备并审阅规则，再启动任务；任务结束后核对实际文件。":"先登记并启用项目。"),
+  "启动任务会调用本机订阅模型并可能修改项目文件（取决于访问设置）；“completed”只代表运行结束，不代表验收，也不会自动回滚文件。");
+ var st=$("wGrantSteps");clear(st);
+ var gid=$("wGrant").value;
+ [["① 草拟","写出一条精确范围的草稿，尚未生效"],["② 验证","对草稿跑正反例，通过后才能批准"],["③ 批准","核对完整 scope 摘要和项目后才生效；之后任务仍须显式启用"]].forEach(function(s,i){
+  st.appendChild(el("div",{class:"step"+(i===0&&gid?" done":"")},[el("b",{text:s[0]+"："}),s[1]]));
+ });
+ var source=$("wSource"),selected=source.value;clear(source);source.appendChild(el("option",{value:"",text:"新任务（不接手历史记录）"}));
+ (ws.runs||[]).filter(function(r){return r.profile===sel.value&&r.status==="completed"&&r.native_session}).forEach(function(r){source.appendChild(el("option",{value:r.run_id,text:r.provider+" · "+r.run_id+" · 已结束（仍须核验产物）"}))});source.value=selected;if(!source.value)source.value="";
+ var capture=(ws.capture||{})[sel.value]||{};$("wCaptureStatus").textContent="重开恢复："+(capture.enabled_preference?"开启":"关闭")+"\n"+Object.entries(capture.roles||{}).map(function(pair){return pair[0]+"："+(pair[1].lease_held?"采集中（原版采集器租约）":"未采集")+(pair[1].error?" · "+pair[1].error:"")}).join("\n")+(capture.error?"\n"+capture.error:"");
+ var drafts=$("wModelDrafts");clear(drafts);(ws.model_drafts||[]).filter(function(d){return d.profile===sel.value}).forEach(function(d){drafts.appendChild(el("button",{text:"继续查看 "+(({claude:"Claude",gemini:"Gemini"})[d.provider]||"模型")+" 的规则建议 · "+(({ready:"等待审阅",running:"正在起草",failed:"起草失败"})[d.status]||"待核对状态"),onclick:function(){$("wModelId").value=d.id}}))});
+ var jobs=$("wJobs");clear(jobs);
+ if(!(ws.jobs||[]).length)jobs.appendChild(el("div",{class:"muted",text:"本页暂无任务回执。启动后这里显示任务、模型、状态与恢复办法；运行结束不等于验收。"}));
+ (ws.jobs||[]).slice().reverse().forEach(function(j){
+  var box=el("div",{class:"box"});box.appendChild(jobCard(j));if(j.receipt&&j.receipt.native_session&&j.profile===state.profile)box.appendChild(el("a",{href:"/session.html?id="+encodeURIComponent(j.receipt.native_session),text:"查看原版会话记录"}));
+  if(j.state==="running")box.appendChild(el("button",{text:"停止本任务",onclick:async function(){await act({action:"workspace-stop",profile:j.profile,id:j.id},"已请求停止");}}));jobs.appendChild(box);
+  if(j.state==="needs-inspection"){
+   var ack=el("input",{type:"checkbox"});box.appendChild(el("label",{class:"ck"},[ack,document.createTextNode("确认只恢复此中断记录，不重跑模型、不回滚文件")]));
+   box.appendChild(el("button",{text:"检查并恢复中断记录（不重跑）",onclick:async function(){await act({action:"workspace-recover",profile:j.profile,id:j.id,ack:ack.checked},"中断记录已检查；不代表原任务成功")}}));
+  }
+ });
+}
+["wCaptureOn","wCaptureOff"].forEach(function(id){$(id).onclick=async function(){var r=await act({action:"workspace-capture",profile:$("wProfile").value,enabled:id==="wCaptureOn",ack:$("wCaptureAck").checked},"已更新自动记录，刷新可查看实际采集状态");if(r)$("wCaptureAck").checked=false}});
+function clearGrantView(){$("wDigest").value="";$("wGrantAck").checked=false;clear($("wGrantSum"));$("wValidation").textContent="";}
+$("wGrant").addEventListener("input",clearGrantView);
+$("wProfile").addEventListener("change",function(){clearGrantView();$("wGrant").value="";wReview=null;$("wRules").textContent="";clear($("wRulesSum"));$("wConfirm").value="";$("wConfig").textContent=str(wProfile());renderWorkspace()});
+$("wRegister").onclick=async function(){await act({action:"workspace-register",label:$("wLabel").value,path:$("wPath").value,frontend:$("wFront").value,backend:$("wBack").value},"项目已登记且默认停用")};
+["wEnable","wDisable"].forEach(function(id){$(id).onclick=async function(){await act({action:"workspace-toggle",profile:$("wProfile").value,enabled:id==="wEnable",confirm_project:$("wConfirm").value},"项目状态已更新")}});
+$("wReview").onclick=async function(){var r=await act({action:"workspace-review",profile:$("wProfile").value},"规则已准备，请核对具体内容");if(r){wReview=r.review;$("wRules").textContent=str(wReview);var rs=$("wRulesSum");clear(rs);rs.appendChild(dlMix([["结果","已读取将用于本次任务的规则版本；尚未启动模型，也未开启拦截。"],["审阅摘要",pathEl(wReview&&wReview.digest)]]));var ul=el("ul");Object.keys(wReview.current_files||{}).filter(function(path){return /\.rule\.ya?ml$/.test(path)}).forEach(function(path){ul.appendChild(el("li",{text:ruleTitle(path.split("/").pop().replace(/\.rule\.ya?ml$/,""))}))});rs.appendChild(el("p",{text:"本版本包含这些保护（一般用途，具体条件保留在规则详情）："}));rs.appendChild(ul)}};
+$("wRun").onclick=async function(){wRequestId=wRequestId||crypto.randomUUID();var r=await act({action:"workspace-run",request_id:wRequestId,profile:$("wProfile").value,provider:$("wProvider").value,mode:$("wMode").value,access:$("wAccess").value,task:$("wTask").value,source_run:$("wSource").value,confirm_project:$("wConfirm").value,digest:wReview&&wReview.digest,ack:$("wAck").checked,allowances:$("wAllow").checked},"任务已提交，以下显示实际回执");if(r){wRequestId=null;$("wAck").checked=false;$("wAllow").checked=false}};
+$("wRefresh").onclick=loadState;
+$("distSave").onclick=async function(){var r=await act({action:"workspace-settings",ack:$("distAck").checked,settings:{models:{claude:$("distClaude").value,codex:$("distCodex").value,gemini:$("distGemini").value},commands:{claude:$("distClaudePath").value,codex:$("distCodexPath").value,gemini:$("distGeminiPath").value},gemini_account:$("distAccount").value}},"本机设置已保存；后续新任务使用新设置，登录与可用性仍需实际验证");if(r)$("distAck").checked=false};
+
+function ruleTitle(id){return (state.rule_descriptions||{})[id]?.[0]||"该规则尚缺专用中文说明";}
+$("wRule").addEventListener("input",function(){if($("wRuleExplain"))$("wRuleExplain").textContent="要豁免的保护："+ruleTitle(this.value)+"。这不会取消其他规则检查。"});
+function actionTitle(id){return ({"file.read":"读取文件","file.modified":"变更文件（工具支持时含创建、覆盖或删除）","command.executed":"运行命令"})[id]||"来源未提供可读动作";}
+function toolTitle(name){return ({Read:"文件读取工具",read_file:"文件读取工具",Write:"文件写入工具",write_file:"文件写入工具",Edit:"文件编辑工具",apply_patch:"文件修改工具",Bash:"命令工具",exec_command:"命令工具"})[name]||"指定工具（名称见日志）";}
+function localTime(value){var date=new Date(value);return Number.isNaN(date.getTime())?"时间未确认":date.toLocaleString("zh-CN");}
+function scopeRows(s){s=s||{};var project=s.project||"",target=s.target||"",prefix=project.replace(/\/$/,"")+"/";return [["项目",project.split("/").pop()||"未确认"],["模型",({claude:"Claude",antigravity:"Gemini",codex:"Codex"})[s.platform]||"未确认"],["允许使用",toolTitle(s.tool)],["允许做什么",actionTitle(s.action)],["涉及文件",target.startsWith(prefix)?target.slice(prefix.length):target],["暂时豁免",ruleTitle(s.rule_id)],["开始",localTime(s.not_before)],["截止",localTime(s.expires_at)],["范围边界","仅上述工具和文件；不限制写入内容，其他规则仍检查"]]}
+function grantSum(stage,r){
+  var b=$("wGrantSum");clear(b);
+  var title={draft:"已草拟：这是草稿，尚未验证、尚未生效。请先核对下方范围；验证后程序会自动绑定审批内容，无需手填技术摘要。",
+    validate:"验证已返回：通过只表示验证用例通过；尚未批准，仍未生效。",
+    approve:"批准已返回：记录在有效期内可被任务“显式启用”；并未自动应用到任何任务。"}[stage];
+  b.appendChild(el("div",{class:"warn",text:title}));
+  if(stage==="draft")b.appendChild(dlMix(scopeRows(r.scope)));
+  if(stage==="validate"){
+    if(r.scope)b.appendChild(dlMix(scopeRows(r.scope)));
+    b.appendChild(el("p",{text:r.passed===true?"验证通过，还没有放行。请核对上面的范围，再决定是否批准。":"验证结果未确认，不能据此批准。"}));
+    var cases=r.cases||[];b.appendChild(el("p",{class:"muted",text:"边界检查："+cases.filter(function(x){return x.passed===true}).length+" / "+cases.length+" 项通过。"}));
+    b.appendChild(rawDetails("查看验证日志",r));
+    if(r.limits)b.appendChild(rawDetails("验证局限（服务端说明）",r.limits));
+  }
+  if(stage==="approve"){
+    var g=r.grant||{};
+    b.appendChild(dlMix([["结果",r.already_approved?"此前已批准（本次未改变）":"新批准"],["批准人",g.approved_by],["批准时间",g.approved_at]].concat(scopeRows(g))));
+  }
+}
+$("wDraft").onclick=async function(){var r=await act({action:"workspace-allowance-draft",profile:$("wProfile").value,platform:$("wPlatform").value,event_action:$("wEvent").value,tool:$("wTool").value,target:$("wTarget").value,rule_id:$("wRule").value,minutes:$("wMinutes").value,reason:$("wReason").value,source_event:$("wEventId").value},"例外仅草拟，尚未生效");if(r){$("wGrant").value=r.id;$("wDigest").value="";$("wValidation").textContent=str(r);grantSum("draft",r);renderWorkspace()}};
+$("wValidate").onclick=async function(){var r=await act({action:"workspace-allowance-validate",profile:$("wProfile").value,id:$("wGrant").value},"验证已返回，请核对完整结果");if(r){$("wValidation").textContent=str(r);if(r.passed===true&&r.id===$("wGrant").value)$("wDigest").value=r.scope_digest;grantSum("validate",r)}};
+$("wApprove").onclick=async function(){var r=await act({action:"workspace-allowance-approve",profile:$("wProfile").value,id:$("wGrant").value,digest:$("wDigest").value,confirm_project:$("wConfirm").value,ack:$("wGrantAck").checked},"例外已批准，尚须在任务中明确启用");if(r){$("wValidation").textContent=str(r);grantSum("approve",r);$("wGrantAck").checked=false}};
+
+
+$("wModelDraft").onclick=async function(){
+ var button=$("wModelDraft");button.disabled=true;
+ try{var r=await act({action:"workspace-model-draft",profile:$("wProfile").value,provider:$("wDraftProvider").value,decision:$("wDecision").value,reason:$("wDraftReason").value,source_event:$("wDraftEvent").value,confirm_project:$("wConfirm").value,ack:$("wDraftAck").checked},"起草已提交，不会自动发布");if(r){$("wModelId").value=r.draft_id;$("wModelResult").textContent=str(r);modelSum(r,"已提交起草。模型可能仍在运行；稍后用草稿ID取回。结果只是待审候选，未批准、未发布。");$("wDraftAck").checked=false}}
+ finally{button.disabled=false}
+};
+$("wModelCollect").onclick=async function(){var r=await act({action:"workspace-model-collect",profile:$("wProfile").value,id:$("wModelId").value},"已取回当前状态，尚需人工审阅");if(r){$("wModelResult").textContent=str(r);modelSum(r,"已取回当前状态。是否成功、是否已生成提案，以下方字段为准；未出现的信息表示服务端未提供，不要推断为成功。")}};
+function modelSum(r,note){
+  var b=$("wModelSum");clear(b);b.appendChild(el("div",{class:"warn",text:note}));
+  b.appendChild(dlMix([["草稿ID",pathEl(r.draft_id||r.id)],["状态",r.status||r.state],["厂商",r.provider],["对应提案",pathEl(r.proposal_id)],["错误",r.error||r.message]]));
+}
+
+// ---- 受限例外（只读 + 撤销）----
+var selAl=null, alDetail=null, alRevealed=false;
+function alLabel(v){return ({active:"已批准且在有效期内（任务仍须显式启用）",pending:"未批准（草稿或已验证，详情页区分）",invalid:"记录无效（不可依赖）",draft:"草稿",validated:"已验证（未批准）",approved:"已批准",revoked:"已撤销（永久失效）",expired:"已过期"})[v]||String(v==null?"状态未知":v);}
+function alMeaning(v){return ({active:"已批准且仍在有效期内：任务只有在启动时勾选“显式启用已有受限例外”才会用到它，并不代表任何宿主已启用。",
+  pending:"尚无批准记录：不会放行任何行为。草稿未验证或已验证未批准，需回到“项目与模型任务”继续。",
+  expired:"超过有效期，不再放行；需要时重新草拟并批准。",
+  revoked:"已被撤销，不能恢复；需要时重新草拟并批准。",
+  invalid:"记录时间或结构异常，请勿依赖，可能需要人工检查。"})[v]||"服务端返回了未识别的状态，页面不做猜测。";}
+function alList(){
+  var a=state&&state.allowances;
+  if(!a)return {missing:true,items:[]};
+  if(a.ok!==true||!Array.isArray(a.allowances))return {bad:true,items:[]};
+  return {items:a.allowances};
+}
+function renderAllowances(){
+  var l=$("alList");clear(l);
+  var r=alList();
+  var cnt={};r.items.forEach(function(x){cnt[x.state]=(cnt[x.state]||0)+1});
+  guide("g-allow","受限例外是对某个宿主、工具和精确目标的限时放行记录；本栏目只查看和撤销。",
+    r.missing?"服务端未返回受限例外字段。":r.bad?"返回异常，未能列出。":("共 "+r.items.length+" 条："+(Object.keys(cnt).map(function(k){return alLabel(k).split("（")[0]+" "+cnt[k]}).join("，")||"无")+"。"),
+    r.items.length?"点选一条查看精确范围、有效期与验证；不再需要的有效记录可撤销。":"需要例外时，到“项目与模型任务”草拟、验证并批准。",
+    "撤销后，后续检查不再采用该记录；已读取许可的在途操作存在时间窗口。撤销不回滚项目文件，也不终止任务。");
+  if(r.missing)l.appendChild(el("div",{class:"muted",text:"服务端状态未包含 allowances 字段。"}));
+  else if(r.bad)l.appendChild(el("div",{class:"warn",text:"allowances 返回异常：未能列出受限例外（ok 不为 true 或结构不符）。"}));
+  else if(!r.items.length)l.appendChild(el("div",{class:"muted",text:"暂无受限例外"}));
+  r.items.forEach(function(x){
+    l.appendChild(el("div",{class:"item"+(x.id===selAl?" on":""),onclick:function(){loadAllowance(x.id)}},[
+      el("span",{class:"tag",text:alLabel(x.state)}),
+      el("span",{class:"tag",text:"宿主："+(x.platform||"—")}),
+      el("span",{class:"tag",text:"操作："+actionTitle(x.action)}),
+      el("span",{class:"tag",text:"工具："+(x.tool||"—")}),
+      el("p",{class:"muted",text:alMeaning(x.state)}),
+      dlMix([["项目",pathEl(x.project||(state.allowances&&state.allowances.project))],["精确目标",pathEl(x.target)],["豁免哪项保护",ruleTitle(x.rule_id)],["生效起",x.not_before],["到期",x.expires_at]]),
+      el("details",{onclick:function(e){e.stopPropagation()}},[el("summary",{text:"技术详情：编号、类型、摘要、清单状态"}),dlMix([["例外ID",pathEl(x.id)],["类型",x.kind],["摘要 digest",pathEl(x.digest)],["有草稿",x.draft_present==null?"":(x.draft_present?"是":"否")],["在批准清单中",x.in_manifest==null?"":(x.in_manifest?"是":"否")]])])
+    ]));
+  });
+  renderAlDetail();
+}
+async function loadAllowance(id){
+  selAl=id;alDetail=null;alRevealed=false;renderAllowances();
+  try{var d=await call("allowance?id="+encodeURIComponent(id),{credentials:"same-origin"});if(selAl!==id)return;alDetail=d;}
+  catch(e){if(selAl===id)showErr("加载受限例外详情失败："+e.message)}
+  renderAllowances();
+}
+function renderAlDetail(){
+  var d=$("alDetail");clear(d);
+  if(!selAl)return;
+  var box=el("div",{class:"box"});
+  box.appendChild(el("h2",{text:"受限例外详情"}));
+  if(!alDetail){box.appendChild(el("div",{class:"muted",text:"加载中…（若失败见上方错误提示）"}));d.appendChild(box);return}
+  var r=alDetail, draft=r.draft||{}, grant=r.grant;
+  var st=r.state;
+  var sc=draft.scope||grant||{};
+  var val=draft.validation,vrep=val&&val.report;
+  // 生命周期：仅按服务端字段判断，不猜测
+  var stage;
+  if(st==="revoked")stage="已撤销：曾被批准，现永久失效。";
+  else if(st==="expired")stage="已过期：超过有效期，不再放行。";
+  else if(st==="invalid")stage="记录无效：时间或结构异常，请勿依赖。";
+  else if(st==="active")stage="已批准且在有效期内；尚不能据此认定任务已启用该例外。";
+  else if(st==="pending")stage=val&&vrep?(vrep.passed===true?"已验证、未批准：验证用例通过，但尚未生效。":"已验证但未通过或结果不明：不可批准。"):"草稿：尚未验证、尚未批准，不放行任何行为。";
+  else stage="服务端返回未识别状态（"+String(st)+"），页面不做猜测。";
+  box.appendChild(el("div",{class:"warn",text:stage}));
+  box.appendChild(el("h3",{text:"这条例外允许什么"}));
+  box.appendChild(dlMix([["项目",pathEl(sc.project||(state.allowances&&state.allowances.project))],["宿主平台",sc.platform],["工具",sc.tool],["允许的操作",actionTitle(sc.action)],["精确目标",pathEl(sc.target)],["豁免哪项保护",ruleTitle(sc.rule_id)],["生效起",sc.not_before],["到期",sc.expires_at],["理由",sc.reason],
+    ["验证",val?(vrep&&vrep.passed===true?"服务端报告通过":"已有验证记录，结果见技术详情"):"尚无验证记录"],["批准人/时间",grant&&grant.approved_by?(grant.approved_by+" · "+(grant.approved_at||"")):"尚无批准记录"],
+    ["撤销",grant&&grant.state==="revoked"?((grant.revoked_by||"")+" · "+(grant.revoked_at||"")+" · "+(grant.revoked_reason||"")):"未撤销"]]));
+  box.appendChild(el("p",{class:"muted",text:"批准范围以上述精确目标和有效期为准。页面不会把它推广为通配或任意范围；规则判断（含CEL）由服务端 provider 执行，此处不解释未提供的内容。"}));
+  if(r.grant_digest_ok===false)box.appendChild(el("div",{class:"warn",text:"服务端报告批准记录摘要校验未通过，请勿依赖此记录。"}));
+  var tech=el("details");tech.appendChild(el("summary",{text:"技术详情：编号、摘要、完整 scope / 验证报告 / 批准记录 / 审计"}));
+  tech.appendChild(dlMix([["ID",pathEl(r.id||selAl)],["状态（服务端原值）",String(st)],["grant_digest_ok（服务端返回）",r.grant_digest_ok==null?"（未返回）":String(r.grant_digest_ok)],["授权摘要",pathEl(r.digest)]]));
+  tech.appendChild(el("h3",{text:"完整 scope（草稿原文，仅文本显示）"}));
+  tech.appendChild(el("pre",{text:str(draft.scope)||"（无）"}));
+  tech.appendChild(el("h3",{text:"验证摘要 validation（服务端返回原文，未经页面核实）"}));
+  tech.appendChild(el("pre",{text:str(draft.validation)||"（无）"}));
+  tech.appendChild(el("h3",{text:"验证报告 report（服务端返回原文）"}));
+  tech.appendChild(el("pre",{text:str(draft.validation&&draft.validation.report)||"（无）"}));
+  tech.appendChild(el("h3",{text:"批准 / 撤销记录 grant（服务端返回原文）"}));
+  if(grant&&typeof grant==="object"&&!Array.isArray(grant)){
+    tech.appendChild(dlEl(Object.keys(grant).map(function(k){return [k,str(grant[k])]})));
+  }else tech.appendChild(el("pre",{text:str(grant)||"（无批准记录）"}));
+  tech.appendChild(el("h3",{text:"例外许可审计（不证明宿主已执行）"}));
+  tech.appendChild(el("p",{class:"muted",text:r.audit_meaning||"仅代表provider给出例外许可"}));
+  tech.appendChild(el("pre",{text:str(r.audit_events||[])}));
+  box.appendChild(tech);
+
+  var blocked=["revoked","expired","draft","validated","rejected"].indexOf(st)>=0||!grant;
+  var rb=el("div",{class:"box"});
+  rb.appendChild(el("h3",{text:"撤销（页面唯一可执行的操作）"}));
+  if(blocked)rb.appendChild(el("div",{class:"warn",text:"当前状态（"+alLabel(st)+"）或无批准记录，不提供撤销。最终以服务端校验为准。"}));
+  var reason=el("input",{type:"text",class:"w",placeholder:"撤销理由（必填，由你输入）",disabled:blocked});
+  var go=el("button",{text:"撤销此例外",disabled:blocked});
+  var ok2=el("button",{text:"确认撤销（原记录不可恢复，重新草拟批准）",style:"display:none"});
+  var cancel=el("button",{text:"取消",style:"display:none"});
+  var tip=el("div",{class:"warn",style:"display:none",text:"请再次确认：将撤销 "+(r.id||selAl)+"。"});
+  function reset(){tip.style.display=ok2.style.display=cancel.style.display="none";go.style.display="";reason.disabled=blocked}
+  go.addEventListener("click",function(){
+    if(!reason.value.trim()){showErr("请填写撤销理由");return}
+    showErr("");tip.style.display="block";ok2.style.display=cancel.style.display="";go.style.display="none";reason.disabled=true;
+  });
+  cancel.addEventListener("click",reset);
+  ok2.addEventListener("click",async function(){
+    var rs=reason.value.trim();
+    if(!rs){showErr("请填写撤销理由");reset();return}
+    ok2.disabled=true;showErr("");showMsg("");
+    var id=selAl;
+    try{
+      await post({action:"revoke-allowance",id:id,reason:rs});
+      showMsg("撤销请求（服务端已返回成功，下方为刷新后的状态）");
+    }catch(e){showErr("操作失败："+e.message)}
+    await loadState();
+    if(selAl===id)await loadAllowance(id);
+  });
+  rb.appendChild(reason);
+  rb.appendChild(el("div",{class:"row",style:"margin-top:8px"},[go,ok2,cancel]));
+  rb.appendChild(tip);
+  box.appendChild(rb);
+  d.appendChild(box);
+}
+$("alReload").addEventListener("click",function(){showErr("");showMsg("");loadState().then(function(){if(selAl)loadAllowance(selAl)})});
+
+$("scan").addEventListener("click",function(){act({action:"scan"},"扫描请求")});
+$("pSubmit").addEventListener("click",function(){
+  var files;
+  try{files=JSON.parse($("pFiles").value)}catch(e){showErr("文件映射不是合法 JSON："+e.message);return}
+  if(!files||typeof files!=="object"||Array.isArray(files)||!Object.keys(files).length){showErr("文件映射必须是非空对象");return}
+  for(var k in files){
+    if(!/\.ya?ml$/.test(k)||k.charAt(0)==="/"||k.split("/").indexOf("..")>=0){showErr("路径必须是相对 .yaml/.yml 路径："+k);return}
+    if(typeof files[k]!=="string"){showErr("文件内容必须是完整字符串："+k);return}
+  }
+  var src=$("pSource").value,reason=$("pReason").value.trim();
+  if(!src){showErr("请选择源提案");return}
+  if(!reason){showErr("请填写理由");return}
+  act({action:"propose",source_id:src,base:curSha(),decision:$("pDecision").value,reason:reason,files:files},"候选提交");
+});
+
+loadState();
+})();
+</script>
+</body>
+</html>
+
+<!-- Natural-language display; approval and log ownership remain server-side. -->
